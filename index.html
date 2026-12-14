@@ -27,6 +27,7 @@ h1{margin:0;font-size:1.8rem}header p{margin:6px 0 12px;opacity:.9}
 </style></head><body>
 <header><h1>Personajes de IA PEPE</h1><p>Toca un personaje para verlo en grande</p>
 <button class="btn" id="add">+ Agregar personajes</button><input type="file" id="fi" accept="image/*" multiple hidden></header>
+<p id="st" style="text-align:center;color:#c62828;font-weight:600;margin:10px"></p>
 <main class="grid" id="g"></main>
 <div class="ov" id="lb"><img id="lbi"><p id="lbn"></p><a id="lbd" download>Descargar</a></div>
 <div class="ov" id="fm"><div class="box"><h3>Nuevos personajes</h3><div id="rows"></div>
@@ -36,32 +37,36 @@ const P=[["Jocelyne","jocelyne",1],["Pepe","pepe",1],["Raiza","raiza",1],["Dinor
 ["Neomisia","neomisia",0],["María","maria",0],["Mercedes","mercedes",0],["Pamela","pamela",0],
 ["Jocelyne (embarazada)","jocelyne-embarazada",1],["Anita","anita",0],["Luz","luz",0],["Ligia","ligia",0]];
 const $=id=>document.getElementById(id),g=$('g');
-let db;const req=indexedDB.open('personajes-pepe',1);
-req.onupgradeneeded=()=>req.result.createObjectStore('p',{keyPath:'id',autoIncrement:true});
-req.onsuccess=()=>{db=req.result;render()};req.onerror=()=>render();
-const all=()=>new Promise(r=>{if(!db)return r([]);const q=db.transaction('p').objectStore('p').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});
-const put=o=>new Promise(r=>{const t=db.transaction('p','readwrite');t.objectStore('p').add(o);t.oncomplete=r});
-const rm=id=>new Promise(r=>{const t=db.transaction('p','readwrite');t.objectStore('p').delete(id);t.oncomplete=r});
-function dark(blob){return new Promise(res=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(i,0,0,8,8);const d=x.getImageData(0,0,1,1).data;res((d[0]+d[1]+d[2])/3<60)}catch(e){res(0)}URL.revokeObjectURL(u)};i.onerror=()=>res(0);i.src=u})}
-function card(n,src,d,fn,del){const c=document.createElement('div');c.className='card';
+const hx=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const unhx=h=>new TextDecoder().decode(new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16))));
+async function clave(){let k=localStorage.getItem('clave');if(!k){k=prompt('Escribe la clave para agregar o quitar personajes:')||'';if(k)localStorage.setItem('clave',k)}return k}
+function card(n,src,d,del){const c=document.createElement('div');c.className='card';
 c.innerHTML=`<div class="im ${d?'dark':''}"><img loading="lazy" alt=""></div><h2></h2>`;
 c.querySelector('img').src=src;c.querySelector('img').alt=n;c.querySelector('h2').textContent=n;
 if(del){c.insertAdjacentHTML('afterbegin','<span class="tag">Nuevo</span><button class="del" title="Quitar">✕</button>');
-c.querySelector('.del').onclick=async e=>{e.stopPropagation();if(confirm('¿Quitar a '+n+'?')){await rm(del);render()}}}
-c.onclick=()=>{$('lbi').src=src;$('lbi').style.background=d?'#000':'#fff';$('lbn').textContent=n;$('lbd').href=src;$('lbd').download=fn;$('lb').classList.add('on')};
+c.querySelector('.del').onclick=async e=>{e.stopPropagation();if(!confirm('¿Quitar a '+n+'?'))return;const k=await clave();
+const r=await fetch('/api/delete',{method:'POST',headers:{'content-type':'application/json','x-clave':k},body:JSON.stringify({url:del})});
+if(!r.ok){const j=await r.json().catch(()=>({}));alert(j.error||'Error');if(r.status==401)localStorage.removeItem('clave');return}render()}}
+c.onclick=()=>{$('lbi').src=src;$('lbi').style.background=d?'#000':'#fff';$('lbn').textContent=n;$('lbd').href=src;$('lbd').download=n+'.webp';$('lb').classList.add('on')};
 g.appendChild(c)}
-async function render(){g.innerHTML='';P.forEach(([n,f,d])=>card(n,`./${f}.webp`,d,f+'.webp'));
-for(const o of await all())card(o.name,URL.createObjectURL(o.blob),o.dark,o.name+'.'+(o.blob.type.split('/')[1]||'png'),o.id)}
+async function render(){g.innerHTML='';$('st').textContent='';P.forEach(([n,f,d])=>card(n,`./${f}.webp`,d));
+try{const r=await fetch('/api/list');const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+j.forEach(o=>card(unhx(o.n),o.url,o.dark,o.url))}catch(e){$('st').textContent='El guardado en línea aún no está activo: '+e.message}}
+render();
 $('lb').onclick=e=>{if(e.target.id!='lbd')$('lb').classList.remove('on')};
 $('add').onclick=()=>$('fi').click();
+function toWebp(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const s=Math.min(1,1400/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);const d=x.getImageData(0,0,1,1).data;const dk=(d[0]+d[1]+d[2])/3<60&&d[3]>200?1:0;c.toBlob(b=>{URL.revokeObjectURL(u);b?res({b,dk}):rej(new Error('No se pudo convertir'))},'image/webp',0.9)};i.onerror=()=>rej(new Error('Imagen inválida'));i.src=u})}
 let pend=[];
 $('fi').onchange=()=>{pend=[...$('fi').files];$('rows').innerHTML='';$('msg').textContent='';
-pend.forEach((f,i)=>{const r=document.createElement('div');r.className='row';
+pend.forEach(f=>{const r=document.createElement('div');r.className='row';
 r.innerHTML=`<img src="${URL.createObjectURL(f)}"><input placeholder="Nombre del personaje" value="${f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/"/g,'')}">`;$('rows').appendChild(r)});
 if(pend.length)$('fm').classList.add('on')};
 $('cx').onclick=()=>{$('fm').classList.remove('on');$('fi').value=''};
-$('sv').onclick=async()=>{if(!db){$('msg').textContent='Este navegador no permite guardar.';return}
-const ins=[...$('rows').querySelectorAll('input')];
-for(let i=0;i<pend.length;i++){await put({name:ins[i].value.trim()||'Sin nombre',blob:pend[i],dark:await dark(pend[i])})}
-$('fm').classList.remove('on');$('fi').value='';render()};
+$('sv').onclick=async()=>{const k=await clave();if(!k)return;const ins=[...$('rows').querySelectorAll('input')];$('sv').disabled=true;
+try{for(let i=0;i<pend.length;i++){$('msg').textContent='Subiendo '+(i+1)+' de '+pend.length+'...';
+const {b,dk}=await toWebp(pend[i]);const nm=ins[i].value.trim()||'Sin nombre';
+const r=await fetch('/api/upload?n='+hx(nm)+'&d='+dk,{method:'POST',headers:{'x-clave':k},body:b});
+if(!r.ok){const j=await r.json().catch(()=>({}));if(r.status==401)localStorage.removeItem('clave');throw new Error(j.error||'Error '+r.status)}}
+$('fm').classList.remove('on');$('fi').value='';render()}catch(e){$('msg').style.color='#c62828';$('msg').textContent=e.message}
+$('sv').disabled=false};
 </script></body></html>
