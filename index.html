@@ -29,7 +29,7 @@ const P=[
 ["Anita","anita",0],["Luz","luz",0],["Ligia","ligia",0]];
 const g=document.getElementById('g'),lb=document.getElementById('lb');
 P.forEach(([n,f,d])=>{const c=document.createElement('div');c.className='card';
-c.innerHTML=`<div class="im ${d?'dark':''}"><img loading="lazy" src="img/${f}.webp" alt="${n}"></div><h2>${n}</h2>`;
-c.onclick=()=>{lbi.src=`img/${f}.webp`;lbi.style.background=d?'#000':'#fff';lbn.textContent=n;lbd.href=`img/${f}.webp`;lbd.download=f+'.webp';lb.classList.add('on')};g.appendChild(c)});
+c.innerHTML=`<div class="im ${d?'dark':''}"><img loading="lazy" src="./${f}.webp" alt="${n}"></div><h2>${n}</h2>`;
+c.onclick=()=>{lbi.src=`./${f}.webp`;lbi.style.background=d?'#000':'#fff';lbn.textContent=n;lbd.href=`./${f}.webp`;lbd.download=f+'.webp';lb.classList.add('on')};g.appendChild(c)});
 lb.onclick=e=>{if(e.target.id!='lbd')lb.classList.remove('on')};
 </script></body></html>
