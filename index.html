@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personajes de IA PEPE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f3f1fa;color:#222}
+header{padding:28px 16px;text-align:center;background:linear-gradient(135deg,#3b1d7a,#c2185b);color:#fff}
+h1{margin:0;font-size:1.8rem}header p{margin:6px 0 0;opacity:.9}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;padding:22px;max-width:1300px;margin:auto}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #0002;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-4px)}
+.card .im{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;background:#fff}
+.card .im.dark{background:#000}
+.card img{max-width:100%;max-height:100%;object-fit:contain}
+.card h2{margin:0;padding:12px;text-align:center;font-size:1.1rem;color:#3b1d7a}
+#lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:9}
+#lb.on{display:flex}#lb img{max-height:82vh;max-width:92vw;background:#fff;border-radius:12px}
+#lb .im.dark{background:#000}
+#lb p{color:#fff;font-size:1.4rem;margin:10px}#lb a{color:#ffd54f}
+</style></head><body>
+<header><h1>Personajes de IA PEPE</h1><p>Toca un personaje para verlo en grande</p></header>
+<main class="grid" id="g"></main>
+<div id="lb"><img id="lbi"><p id="lbn"></p><a id="lbd" download>Descargar</a></div>
+<script>
+const P=[
+["Jocelyne","jocelyne",1],["Pepe","pepe",1],["Raiza","raiza",1],["Dinora","dinora",1],["Mishell","mishell",1],
+["Neomisia","neomisia",0],["María","maria",0],["Mercedes","mercedes",0],["Pamela","pamela",0],
+["Jocelyne (embarazada)","jocelyne-embarazada",1],
+["Anita","anita",0],["Luz","luz",0],["Ligia","ligia",0]];
+const g=document.getElementById('g'),lb=document.getElementById('lb');
+P.forEach(([n,f,d])=>{const c=document.createElement('div');c.className='card';
+c.innerHTML=`<div class="im ${d?'dark':''}"><img loading="lazy" src="img/${f}.webp" alt="${n}"></div><h2>${n}</h2>`;
+c.onclick=()=>{lbi.src=`img/${f}.webp`;lbi.style.background=d?'#000':'#fff';lbn.textContent=n;lbd.href=`img/${f}.webp`;lbd.download=f+'.webp';lb.classList.add('on')};g.appendChild(c)});
+lb.onclick=e=>{if(e.target.id!='lbd')lb.classList.remove('on')};
+</script></body></html>
