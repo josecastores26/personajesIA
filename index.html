@@ -4,32 +4,64 @@
 <title>Personajes de IA PEPE</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f3f1fa;color:#222}
-header{padding:28px 16px;text-align:center;background:linear-gradient(135deg,#3b1d7a,#c2185b);color:#fff}
-h1{margin:0;font-size:1.8rem}header p{margin:6px 0 0;opacity:.9}
+header{padding:24px 16px;text-align:center;background:linear-gradient(135deg,#3b1d7a,#c2185b);color:#fff}
+h1{margin:0;font-size:1.8rem}header p{margin:6px 0 12px;opacity:.9}
+.btn{background:#ffd54f;color:#3b1d7a;border:0;border-radius:24px;padding:12px 22px;font-size:1rem;font-weight:700;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;padding:22px;max-width:1300px;margin:auto}
-.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #0002;cursor:pointer;transition:.2s}
+.card{position:relative;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #0002;cursor:pointer;transition:.2s}
 .card:hover{transform:translateY(-4px)}
 .card .im{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;background:#fff}
-.card .im.dark{background:#000}
-.card img{max-width:100%;max-height:100%;object-fit:contain}
+.card .im.dark{background:#000}.card img{max-width:100%;max-height:100%;object-fit:contain}
 .card h2{margin:0;padding:12px;text-align:center;font-size:1.1rem;color:#3b1d7a}
-#lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:9}
-#lb.on{display:flex}#lb img{max-height:82vh;max-width:92vw;background:#fff;border-radius:12px}
-#lb .im.dark{background:#000}
-#lb p{color:#fff;font-size:1.4rem;margin:10px}#lb a{color:#ffd54f}
+.del{position:absolute;top:8px;right:8px;background:#c62828;color:#fff;border:0;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer}
+.tag{position:absolute;top:8px;left:8px;background:#ffd54f;color:#3b1d7a;border-radius:10px;padding:2px 8px;font-size:.7rem;font-weight:700}
+.ov{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:9}
+.ov.on{display:flex}#lbi{max-height:80vh;max-width:92vw;border-radius:12px}
+#lbn{color:#fff;font-size:1.4rem;margin:10px}#lbd{color:#ffd54f}
+.box{background:#fff;border-radius:16px;padding:22px;width:min(92vw,520px);max-height:90vh;overflow:auto}
+.box h3{margin:0 0 12px;color:#3b1d7a}.row{display:flex;gap:10px;align-items:center;margin:8px 0}
+.row img{width:56px;height:70px;object-fit:contain;background:#eee;border-radius:8px}
+.row input{flex:1;padding:10px;border:1px solid #bbb;border-radius:8px;font-size:1rem}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.acts .btn{padding:10px 18px}.sec{background:#ddd;color:#333}
+#msg{margin:8px 0;color:#2e7d32;font-weight:600}
 </style></head><body>
-<header><h1>Personajes de IA PEPE</h1><p>Toca un personaje para verlo en grande</p></header>
+<header><h1>Personajes de IA PEPE</h1><p>Toca un personaje para verlo en grande</p>
+<button class="btn" id="add">+ Agregar personajes</button><input type="file" id="fi" accept="image/*" multiple hidden></header>
 <main class="grid" id="g"></main>
-<div id="lb"><img id="lbi"><p id="lbn"></p><a id="lbd" download>Descargar</a></div>
+<div class="ov" id="lb"><img id="lbi"><p id="lbn"></p><a id="lbd" download>Descargar</a></div>
+<div class="ov" id="fm"><div class="box"><h3>Nuevos personajes</h3><div id="rows"></div>
+<p id="msg"></p><div class="acts"><button class="btn sec" id="cx">Cancelar</button><button class="btn" id="sv">Guardar</button></div></div></div>
 <script>
-const P=[
-["Jocelyne","jocelyne",1],["Pepe","pepe",1],["Raiza","raiza",1],["Dinora","dinora",1],["Mishell","mishell",1],
+const P=[["Jocelyne","jocelyne",1],["Pepe","pepe",1],["Raiza","raiza",1],["Dinora","dinora",1],["Mishell","mishell",1],
 ["Neomisia","neomisia",0],["María","maria",0],["Mercedes","mercedes",0],["Pamela","pamela",0],
-["Jocelyne (embarazada)","jocelyne-embarazada",1],
-["Anita","anita",0],["Luz","luz",0],["Ligia","ligia",0]];
-const g=document.getElementById('g'),lb=document.getElementById('lb');
-P.forEach(([n,f,d])=>{const c=document.createElement('div');c.className='card';
-c.innerHTML=`<div class="im ${d?'dark':''}"><img loading="lazy" src="./${f}.webp" alt="${n}"></div><h2>${n}</h2>`;
-c.onclick=()=>{lbi.src=`./${f}.webp`;lbi.style.background=d?'#000':'#fff';lbn.textContent=n;lbd.href=`./${f}.webp`;lbd.download=f+'.webp';lb.classList.add('on')};g.appendChild(c)});
-lb.onclick=e=>{if(e.target.id!='lbd')lb.classList.remove('on')};
+["Jocelyne (embarazada)","jocelyne-embarazada",1],["Anita","anita",0],["Luz","luz",0],["Ligia","ligia",0]];
+const $=id=>document.getElementById(id),g=$('g');
+let db;const req=indexedDB.open('personajes-pepe',1);
+req.onupgradeneeded=()=>req.result.createObjectStore('p',{keyPath:'id',autoIncrement:true});
+req.onsuccess=()=>{db=req.result;render()};req.onerror=()=>render();
+const all=()=>new Promise(r=>{if(!db)return r([]);const q=db.transaction('p').objectStore('p').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});
+const put=o=>new Promise(r=>{const t=db.transaction('p','readwrite');t.objectStore('p').add(o);t.oncomplete=r});
+const rm=id=>new Promise(r=>{const t=db.transaction('p','readwrite');t.objectStore('p').delete(id);t.oncomplete=r});
+function dark(blob){return new Promise(res=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(i,0,0,8,8);const d=x.getImageData(0,0,1,1).data;res((d[0]+d[1]+d[2])/3<60)}catch(e){res(0)}URL.revokeObjectURL(u)};i.onerror=()=>res(0);i.src=u})}
+function card(n,src,d,fn,del){const c=document.createElement('div');c.className='card';
+c.innerHTML=`<div class="im ${d?'dark':''}"><img loading="lazy" alt=""></div><h2></h2>`;
+c.querySelector('img').src=src;c.querySelector('img').alt=n;c.querySelector('h2').textContent=n;
+if(del){c.insertAdjacentHTML('afterbegin','<span class="tag">Nuevo</span><button class="del" title="Quitar">✕</button>');
+c.querySelector('.del').onclick=async e=>{e.stopPropagation();if(confirm('¿Quitar a '+n+'?')){await rm(del);render()}}}
+c.onclick=()=>{$('lbi').src=src;$('lbi').style.background=d?'#000':'#fff';$('lbn').textContent=n;$('lbd').href=src;$('lbd').download=fn;$('lb').classList.add('on')};
+g.appendChild(c)}
+async function render(){g.innerHTML='';P.forEach(([n,f,d])=>card(n,`./${f}.webp`,d,f+'.webp'));
+for(const o of await all())card(o.name,URL.createObjectURL(o.blob),o.dark,o.name+'.'+(o.blob.type.split('/')[1]||'png'),o.id)}
+$('lb').onclick=e=>{if(e.target.id!='lbd')$('lb').classList.remove('on')};
+$('add').onclick=()=>$('fi').click();
+let pend=[];
+$('fi').onchange=()=>{pend=[...$('fi').files];$('rows').innerHTML='';$('msg').textContent='';
+pend.forEach((f,i)=>{const r=document.createElement('div');r.className='row';
+r.innerHTML=`<img src="${URL.createObjectURL(f)}"><input placeholder="Nombre del personaje" value="${f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/"/g,'')}">`;$('rows').appendChild(r)});
+if(pend.length)$('fm').classList.add('on')};
+$('cx').onclick=()=>{$('fm').classList.remove('on');$('fi').value=''};
+$('sv').onclick=async()=>{if(!db){$('msg').textContent='Este navegador no permite guardar.';return}
+const ins=[...$('rows').querySelectorAll('input')];
+for(let i=0;i<pend.length;i++){await put({name:ins[i].value.trim()||'Sin nombre',blob:pend[i],dark:await dark(pend[i])})}
+$('fm').classList.remove('on');$('fi').value='';render()};
 </script></body></html>
